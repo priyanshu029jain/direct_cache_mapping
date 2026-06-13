@@ -36,12 +36,10 @@ Ensure you have the simulation binaries installed on your system terminal:
 4. **Analyze the Output Waveform**
 
 ```text
-# 1. Compile the Verilog module and testbench together from the root directory
+
 iverilog -o sim_out.vvp rtl_design/direct_mapping.v testbench/testbench.v
 
-# 2. Run the simulation binary (runs the test sequences and creates the dump file)
 vvp sim_out.vvp
 
-# 3. View the timing diagrams and look at the hits/misses visually in GTKWave
 gtkwave waveform/testbench.vcd
 ```
