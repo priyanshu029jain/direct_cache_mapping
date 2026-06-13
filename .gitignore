@@ -1,0 +1,16 @@
+# --- Icarus Verilog Compiled Binaries ---
+*.vvp
+*.out
+sim_out
+
+# --- Waveform Simulation Traces ---
+*.vcd
+
+# --- Simulation Memory Initialization Files ---
+# Ignored if they contain dynamic local test data; 
+# Remove this line if you want to commit your default "external_storage.mem" configuration template.
+*.mem
+
+# --- Operating System & VS Code Artifacts ---
+.DS_Store
+.vscode/
