@@ -30,6 +30,7 @@ The incoming target memory address is sliced dynamically based on your parameter
 * **Write-Through Protocol:** Ensures data consistency by immediately propagating CPU write operations simultaneously to both the fast cache line and the slower background main memory array.
 * **Write-Allocate Policy:** On a cache write-miss, the target block location is instantly initialized, assigned its tag, and mapped directly into the cache structure.
 
+
 ### Memory Address Field Slices
 The 5-bit master memory address line is split directly by the hardware decoder logic into two distinct logical fields:
 
@@ -37,6 +38,15 @@ The 5-bit master memory address line is split directly by the hardware decoder l
 Bit Position:    [6]       [5]       [4]   |       [3]       [2]   |   [1]       [0]
  Field Mapping:  <---- Tag (3 bits) ---->  |  <- Index (2 bits) -> |  <- Offset (2 bits) ->
 ```
+
+## 🛠️ Toolchain & EDA Tools
+This project was developed, simulated, and documented using the following industrial and open-source hardware engineering tool suite:
+
+* **Design & IDE:** [VS Code](https://code.visualstudio.com/) — Integrated development environment used for writing synthesizable RTL code.
+* **Documentation Engine:** [TerosHDL](https://teroshdl.github.io/teroSHDL/) — Used for real-time code parsing, block diagram schematic generation, and automated markdown documentation formatting.
+* **Simulation & Synthesis Compiler:** [Icarus Verilog (iVerilog)](http://iverilog.icarus.com/) — Open-source Verilog simulation and synthesis tool used to compile the RTL design and testbench.
+* **Waveform Viewer:** [GTKWave](https://gtkwave.sourceforge.net/) — Fully featured wave viewer used to open and analyze the compiled `.vcd` (Value Change Dump) simulation files to verify the controller's state machine transitions.
+
 
 ## 🚀 Compilation and Simulation Guide
 This workspace is fully optimized for VS Code utilizing the Icarus Verilog (iverilog) compiler toolchain and GTKWave for visual waveform debugging.
@@ -49,6 +59,8 @@ Ensure you have the simulation binaries installed on your system terminal:
     iverilog -v
     vvp -v
 ```
+
+
 ## 💻Execution Steps
 1. **Open your Terminal at the root project directory** 
 1. **Compile the Design Modules Together**
