@@ -1,6 +1,7 @@
 `timescale 1ns / 1ps
 
 module testbench;
+    reg clk, rst;
     reg [4:0] address;
     reg [7:0] data_in;
     wire [7:0] data_out;
@@ -8,6 +9,8 @@ module testbench;
 
     // Instantiate Unit Under Test
     direct_mapping uut (
+        .clk(clk),
+        .rst(rst),
         .address(address),
         .data_in(data_in),
         .data_out(data_out),
@@ -15,8 +18,13 @@ module testbench;
         .read_enable(read_enable)
     );
 
+    // Clock generation: 10ns period
+    always #5 clk = ~clk;
+
     initial begin
         // Initialize signals
+        rst = 0;
+        clk = 0;
         address = 0;
         data_in = 0;
         write_enable = 0;
@@ -30,34 +38,22 @@ module testbench;
         $dumpfile("direct_mapping.vcd");
         $dumpvars(0, testbench);
 
-        // --- PHASE 1: HIT VERIFICATION (Different Cache Lines) ---
-        
-        // Write to Address 4  (Binary 00100 -> Index 00, Tag 001)
-        #10 address = 4; data_in = 8'hAA; write_enable = 1; read_enable = 0;
-        // Read from Address 4 (Should be a CACHE HIT -> Dout = AA)
-        #10 write_enable = 0; read_enable = 1;
-        
-        // Write to Address 5  (Binary 00101 -> Index 01, Tag 001)
-        #10 address = 5; data_in = 8'hBB; write_enable = 1; read_enable = 0;
-        // Read from Address 5 (Should be a CACHE HIT -> Dout = BB)
-        #10 write_enable = 0; read_enable = 1;
+        #5 rst = 1; // Assert reset
+        #3 rst = 0; // Deassert reset
 
-        // Read Address 4 again (Should STILL be a CACHE HIT -> Dout = AA because they use different lines!)
+        // --- PHASE 1: HIT VERIFICATION (Different Cache Lines) ---
+        #10 address = 4; data_in = 8'hAA; write_enable = 1; read_enable = 0;
+        #10 write_enable = 0; read_enable = 1;
+        #10 address = 5; data_in = 8'hBB; write_enable = 1; read_enable = 0;
+        #10 write_enable = 0; read_enable = 1;
         #10 address = 4; write_enable = 0; read_enable = 1;
 
 
         // --- PHASE 2: CONFLICT MISS VERIFICATION ---
-        
-        // Read Address 12 (Binary 01100 -> Index 00, Tag 011)
-        // This maps to Index 00, conflicting with Address 4!
-        // Should be a CACHE MISS -> fetches initial file data from memory array
         #10 address = 12; write_enable = 0; read_enable = 1;
-
-        // Read Address 4 one more time 
-        // Since Address 12 just evicted it, this forces a CACHE MISS!
         #10 address = 4; write_enable = 0; read_enable = 1;
-
         #10 read_enable = 0;
+
         $display("Simulation completed cleanly.");
         $finish;
     end
