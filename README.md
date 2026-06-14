@@ -1,21 +1,41 @@
-# Direct-Mapped Cache Controller Simulation
+# 🧭 Direct-Mapped Cache Controller Simulation
 
-A hardware-accurate Verilog simulation model of a **Direct-Mapped Cache Controller Subsystem**. This design implements a lightweight memory hierarchy mapping a 32-byte main memory array into a fast, 4-line cache array using continuous bit-slice field evaluation.
+parameterized, synthesizable **direct-Mapped Cache Controller** implemented in Verilog. This module bridges the CPU data bus and main memory, optimizing data retrieval speeds through targeted line index mapping. It includes a robust synchronous reset routine and an integrated valid status array to eliminate cold-boot data hazards.
+
+## 📂 Repository File Structure
+
+```text
+direct_cache_mapping/
+├── .gitignore              # Specifies untracked compilation & simulation artifacts
+├── README.md               # Main architecture overview, port specs, and documentation
+├── direct_mapping.v        # Synthesizable RTL implementation of the direct-mapped cache
+├── testbench.v             # Comprehensive verification suite and regression simulation
+├── direct_mapping.md       # Auto-generated module register documentation export
+└── second_simulation.png   # Verified waveform output analysis capturing cache execution
+```
 
 ## 📌 Architectural Specifications
+In this direct-mapped configuration, the physical memory space is chopped cleanly into blocks. Each memory block maps to exactly one assigned slot inside the cache array using a modulo addressing scheme ($Index = Block \pmod{Lines}$).
 
-* **Main Memory (RAM):** 32 Blocks (32 Bytes total data space, addressed via `[4:0]`)
-* **Cache Memory:** 4 Lines (4 Bytes total capacity, addressed via `[1:0]`)
-* **Block/Line Size:** 1 Word (1 Byte per slot; no offset slice needed)
-* **Mapping Strategy:** Direct-Mapping Layout
-* **Write Policy:** Synchronous Write-Through with Write-Allocate
+### Address Space Partitioning
+The incoming target memory address is sliced dynamically based on your parameters:
+
+* **Tag Bits ($3\text{ bits}$):** Validates whether the cached block corresponds to the requested upper main memory segment.
+* **Index Bits ($2\text{ bits}$):** Points directly to one of the 4 dedicated cache lines.
+* **Offset Bits ($2\text{ bits}$):** Selects the target 8-bit data byte from the fetched multi-word cache block.
+
+## 🛠️ Design Features
+* **Parameterized Geometry:** Easily adjust block sizes, cache line counts, and memory depth directly via top-level module instantiations.
+* **Boot-Up Hazard Protection:** Implements an explicit valid register bitmask across all lines to isolate and prevent power-on transistor garbage value read-hits.
+* **Write-Through Protocol:** Ensures data consistency by immediately propagating CPU write operations simultaneously to both the fast cache line and the slower background main memory array.
+* **Write-Allocate Policy:** On a cache write-miss, the target block location is instantly initialized, assigned its tag, and mapped directly into the cache structure.
 
 ### Memory Address Field Slices
 The 5-bit master memory address line is split directly by the hardware decoder logic into two distinct logical fields:
 
 ```text
-  Bit Position:   [4]      [3]      [2]   |   [1]      [0]
-  Field Mapping:  <---- Tag (3 bits) ----> | <--- Index (2 bits) --->
+Bit Position:    [6]       [5]       [4]   |       [3]       [2]   |   [1]       [0]
+ Field Mapping:  <---- Tag (3 bits) ---->  |  <- Index (2 bits) -> |  <- Offset (2 bits) ->
 ```
 
 ## 🚀 Compilation and Simulation Guide
@@ -36,10 +56,8 @@ Ensure you have the simulation binaries installed on your system terminal:
 4. **Analyze the Output Waveform**
 
 ```text
-
-iverilog -o sim_out.vvp rtl_design/direct_mapping.v testbench/testbench.v
-
-vvp sim_out.vvp
-
-gtkwave waveform/testbench.vcd
+    #bash cmd
+    iverilog -o sim_out.vvp rtl_design/direct_mapping.v testbench/testbench.v
+    vvp sim_out.vvp
+    gtkwave waveform/testbench.vcd
 ```
