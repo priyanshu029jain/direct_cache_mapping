@@ -8,7 +8,12 @@ module testbench;
     reg write_enable, read_enable;
 
     // Instantiate Unit Under Test
-    direct_mapping uut (
+    direct_mapping uut #(
+        .WORD_SIZE(1),
+        .BLOCK_SIZE(4),
+        .RAM_BLOCKS(32),
+        .CACHE_LINES(4)
+       ) (
         .clk(clk),
         .rst(rst),
         .address(address),
