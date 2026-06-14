@@ -2,7 +2,7 @@
 
 module testbench;
     reg clk, rst;
-    reg [4:0] address;
+    reg [6:0] address;
     reg [7:0] data_in;
     wire [7:0] data_out;
     reg write_enable, read_enable;
@@ -42,16 +42,16 @@ module testbench;
         #3 rst = 0; // Deassert reset
 
         // --- PHASE 1: HIT VERIFICATION (Different Cache Lines) ---
-        #10 address = 4; data_in = 8'hAA; write_enable = 1; read_enable = 0;
+        #10 address = 7'd22; data_in = 8'hAA; write_enable = 1; read_enable = 0;
         #10 write_enable = 0; read_enable = 1;
-        #10 address = 5; data_in = 8'hBB; write_enable = 1; read_enable = 0;
+        #10 address = 7'd15; data_in = 8'hBB; write_enable = 1; read_enable = 0;
         #10 write_enable = 0; read_enable = 1;
-        #10 address = 4; write_enable = 0; read_enable = 1;
+        #10 address = 7'd22; write_enable = 0; read_enable = 1;
 
 
         // --- PHASE 2: CONFLICT MISS VERIFICATION ---
-        #10 address = 12; write_enable = 0; read_enable = 1;
-        #10 address = 4; write_enable = 0; read_enable = 1;
+        #10 address = 7'd12; write_enable = 0; read_enable = 1;
+        #10 address = 7'd4; write_enable = 0; read_enable = 1;
         #10 read_enable = 0;
 
         $display("Simulation completed cleanly.");
